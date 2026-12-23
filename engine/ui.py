@@ -372,9 +372,10 @@ class Handler(BaseHTTPRequestHandler):
             # newest mtime first: a run in progress keeps appending to its log, so the newest one stays
             logs = sorted(directory.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
             active = RUN.running() and RUN.repo == str(repo)
-            for path in (logs[1:] if active else logs):
+            doomed = logs[1:] if active else logs
+            for path in doomed:
                 path.unlink(missing_ok=True)
-            return {"deleted": len(logs) - bool(active), "runs": runs(repo)}
+            return {"deleted": len(doomed), "runs": runs(repo)}
         if method == "GET" and route == "runlog":
             repo, name = _repo(query.get("repo")), query.get("name", "")
             path = repo / MAE_DIR / "runs" / f"{Path(name).name}.jsonl"

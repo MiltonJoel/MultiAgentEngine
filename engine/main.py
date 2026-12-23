@@ -377,6 +377,7 @@ def run(spec: Path, plan: Path, repo: Path, allow_dirs: list[str], agents: dict[
             "gates": gates,
             "git_branch": branch,
             "base_sha": base_sha,
+            "pass_base": None,
             "errors": [],
             "problems": [],
             "tests_passed": False,

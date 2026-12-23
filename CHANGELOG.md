@@ -7,12 +7,23 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `constraints.txt`: the runtime dependency set tested in CI, for `pip install . -c constraints.txt`; a new
+  `pinned` CI job runs the suite against it. The READMEs document it and the `MAE_*` environment variables.
 - Documentation site (`docs/`, built with Zensical, published to GitHub Pages by
   `.github/workflows/docs.yml`): getting started, guides, concepts, CLI/config/run-log/runner reference,
   security, troubleshooting, with dashboard screenshots. CI builds it in strict mode on every pull request.
 - English README (`README.en.md`), with language links between both versions.
 
 ### Fixed
+- Free-model runners: the model could call internal helpers by name (a tool called `files` returned a
+  generator and crashed the run); only the advertised tools are reachable now, and an `AttributeError`
+  inside a tool is reported as that tool's error instead of "unknown tool".
+- Free-model `search` on a single file path returned "no matches"; it now searches that file.
+- Gate errors with a relative path (pytest's `tests/x.py:12`) were resolved against the engine's working
+  directory instead of the repo, which mangled them when `mae` ran from a subdirectory.
+- The reviewer diffed against `HEAD~1`, so after a red pass that committed nothing it saw the previous
+  pass's change; it now diffs against HEAD as it was before the failing pass.
+- Dashboard: clearing the run history during a run that had not written its log yet reported `-1` deleted.
 - `test_documents_live_in_the_target_repo_not_in_the_package` failed on macOS, where the temp directory
   sits behind a symlink (`/var` → `/private/var`); the macOS CI job was red because of it.
 - README: the troubleshooting table quoted the old wording of the unreadable-status-line warning.

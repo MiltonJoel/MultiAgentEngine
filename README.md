@@ -80,6 +80,32 @@ Para pedir más trabajo, añade o reabre una línea del bloque `ENGINE-STATUS` y
 Los estados del bloque (`TODO`, `IN_PROGRESS`, `DONE`, `BLOCKED`) se escriben siempre en inglés y en
 mayúsculas; el nombre de cada unidad puede estar en el idioma que quieras.
 
+## Instalación con versiones fijadas
+
+`pipx install` toma la última versión compatible de cada dependencia. Para instalar exactamente el conjunto
+probado en CI (`constraints.txt`):
+
+```bash
+git clone https://github.com/MiltonJoel/MultiAgentEngine.git && cd MultiAgentEngine
+python3 -m venv .venv && .venv/bin/pip install . -c constraints.txt
+.venv/bin/mae --version
+```
+
+## Variables de entorno
+
+Todas son opcionales; `.mae/config.json` (`"llm"`) y `--agent RUNNER:modelo` tienen prioridad sobre ellas.
+
+| Variable | Para qué | Por defecto |
+| --- | --- | --- |
+| `MAE_OLLAMA_URL` | Endpoint de Ollama | `http://localhost:11434/v1` |
+| `MAE_OLLAMA_MODEL` | Modelo de Ollama | `qwen2.5-coder:7b` |
+| `MAE_API_URL` | Endpoint compatible con OpenAI del runner `api` | ninguno |
+| `MAE_API_MODEL` | Modelo del runner `api` | ninguno |
+| `MAE_API_KEY` | Clave del runner `api` | ninguna |
+| `MAE_ALLOWED_KEY_ENVS` | Otras variables (separadas por comas) que un `.mae/config.json` puede usar como clave | ninguna |
+
+Detalle completo en [configuración](https://miltonjoel.github.io/MultiAgentEngine/reference/config/).
+
 ## Documentación
 
 La documentación completa (en inglés) está en **<https://miltonjoel.github.io/MultiAgentEngine/>**:

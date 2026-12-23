@@ -74,6 +74,32 @@ mae
 To ask for more work, add or reopen a line in the `ENGINE-STATUS` block and run `mae` again. Prefer a
 browser? `mae-ui --repo ~/code/myproject` opens the dashboard.
 
+## Pinned install
+
+`pipx install` takes the newest compatible version of every dependency. To install exactly the set tested in
+CI (`constraints.txt`):
+
+```bash
+git clone https://github.com/MiltonJoel/MultiAgentEngine.git && cd MultiAgentEngine
+python3 -m venv .venv && .venv/bin/pip install . -c constraints.txt
+.venv/bin/mae --version
+```
+
+## Environment variables
+
+All optional; `.mae/config.json` (`"llm"`) and `--agent RUNNER:model` take precedence over them.
+
+| Variable | What for | Default |
+| --- | --- | --- |
+| `MAE_OLLAMA_URL` | Ollama endpoint | `http://localhost:11434/v1` |
+| `MAE_OLLAMA_MODEL` | Ollama model | `qwen2.5-coder:7b` |
+| `MAE_API_URL` | OpenAI-compatible endpoint for the `api` runner | none |
+| `MAE_API_MODEL` | Model for the `api` runner | none |
+| `MAE_API_KEY` | Key for the `api` runner | none |
+| `MAE_ALLOWED_KEY_ENVS` | Extra variable names (comma-separated) a `.mae/config.json` may use as the key | none |
+
+Full details in [configuration](https://miltonjoel.github.io/MultiAgentEngine/reference/config/).
+
 ## Documentation
 
 The full documentation lives at **<https://miltonjoel.github.io/MultiAgentEngine/>**:

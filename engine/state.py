@@ -10,6 +10,7 @@ class GraphState(TypedDict):
     gates: list[dict]  # [{cmd: [...], ok_codes: (...)}]
     git_branch: str | None  # None = no checkpoints
     base_sha: str | None  # commit the run started from; the audit diffs against it
+    pass_base: str | None  # HEAD before the latest coder pass; the reviewer diffs against it
     errors: list[dict]  # tester: [{file, line, description}]
     problems: list[dict]  # reviewer/auditor: [{file, line, description, suggested_fix}]
     tests_passed: bool
