@@ -184,7 +184,9 @@ def reviewer_node(state: GraphState) -> dict:
         spec=Path(state["spec"]).read_text(encoding="utf8", errors="replace"),
         plan=Path(state["plan"]).read_text(encoding="utf8", errors="replace"),
         errors=json.dumps(state["errors"], indent=2),
-        diff=_diff(state, "HEAD~1"),  # the pass that just failed
+        # the pass that just failed: what changed since HEAD before it ran. Not HEAD~1, which shows the pass
+        # before it whenever the failing pass committed nothing.
+        diff=_diff(state, state.get("pass_base") or "HEAD~1"),
     )
     agent = state["agents"]["reviewer"]
     raw = run_agent(agent, prompt, cwd=state["repo"], label="reviewer", schema=SCHEMA)

@@ -216,7 +216,7 @@ READ_TOOLS = [
           path="directory, relative to the repository root ('.' for the root)"),
     _tool("read_file", "Read a text file.", path="file path, relative to the repository root"),
     _tool("search", "Find lines matching a regular expression in the files under a directory.",
-          pattern="Python regular expression", path="directory to search ('.' for the repository)"),
+          pattern="Python regular expression", path="directory or file to search ('.' for the repository)"),
 ]
 WRITE_TOOLS = [
     _tool("write_file", "Create or overwrite a file with the given content.",
@@ -227,6 +227,9 @@ WRITE_TOOLS = [
     _tool("run_command", "Run a shell command in the repository root (tests, linters, formatters) and get "
           "its exit code and output.", command="the shell command"),
 ]
+
+WRITE_TOOL_NAMES = frozenset(t["function"]["name"] for t in WRITE_TOOLS)
+TOOL_NAMES = frozenset(t["function"]["name"] for t in READ_TOOLS) | WRITE_TOOL_NAMES
 
 
 class Workspace:
@@ -256,15 +259,17 @@ class Workspace:
         return path
 
     def run(self, name: str, args: dict) -> str:
-        if name in {t["function"]["name"] for t in WRITE_TOOLS} and not self.write:
+        # only the advertised tools: a model naming a helper ("files") must not reach it, and an AttributeError
+        # raised inside a tool is that tool's error, not "unknown tool"
+        if name not in TOOL_NAMES:
+            return f"error: unknown tool {name!r} — available: {', '.join(sorted(TOOL_NAMES))}"
+        if name in WRITE_TOOL_NAMES and not self.write:
             return f"error: {name} is not available — this pass is read-only"
         try:
-            return getattr(self, f"_{name}")(**args)
-        except AttributeError:
-            return f"error: unknown tool {name!r}"
+            return str(getattr(self, f"_{name}")(**args))
         except TypeError as exc:
             return f"error: bad arguments for {name}: {exc}"
-        except (OSError, ValueError, RuntimeError, re.error) as exc:
+        except (OSError, ValueError, RuntimeError, AttributeError, re.error) as exc:
             return f"error: {exc}"
 
     def _files(self, base: Path):
@@ -287,7 +292,10 @@ class Workspace:
 
     def _search(self, pattern: str, path: str = ".") -> str:
         regex, base, hits = re.compile(pattern), self.path(path), []
-        for file in self._files(base):
+        files = [base] if base.is_file() else self._files(base)  # a file path searches just that file
+        if base.is_file():
+            base = base.parent
+        for file in files:
             try:
                 text = file.read_text(encoding="utf8")
             except (OSError, UnicodeDecodeError):

@@ -41,6 +41,7 @@ def coder_node(state: GraphState) -> dict:
         problems=json.dumps(state.get("problems") or [], indent=2),
     )
     before = None if state.get("git_branch") else fingerprint(state["repo"])
+    pass_base = git.head(state["repo"]) if state.get("git_branch") else None
     run_agent(
         state["agents"]["coder"], prompt, cwd=state["repo"], label="coder",
         write=True, timeout=TIMEOUT,
@@ -49,4 +50,5 @@ def coder_node(state: GraphState) -> dict:
     # with checkpoints the tree is clean before each pass, so a clean tree after it means nothing changed
     unchanged = fingerprint(state["repo"]) == before if before is not None else not git.dirty(state["repo"])
     idle = unchanged and plan_path.read_text(encoding="utf8", errors="replace") == plan_before
-    return {"iteration": state["iteration"] + 1, "idle_passes": state.get("idle_passes", 0) + 1 if idle else 0}
+    return {"iteration": state["iteration"] + 1, "idle_passes": state.get("idle_passes", 0) + 1 if idle else 0,
+            "pass_base": pass_base}

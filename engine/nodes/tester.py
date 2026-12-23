@@ -26,9 +26,12 @@ GATE_TIMEOUT = 900
 
 
 def _rel(path: str, repo: str) -> str:
+    """The path relative to the repo. A relative path is the gate's, and gates run in the repo — resolving it
+    against the engine's own working directory would mangle it whenever `mae --repo` points elsewhere."""
+    root = Path(repo).resolve()
     try:
-        return str(Path(path).resolve().relative_to(Path(repo).resolve()))
-    except ValueError:
+        return str((root / path).resolve().relative_to(root))
+    except (ValueError, OSError, RuntimeError):
         return path
 
 
