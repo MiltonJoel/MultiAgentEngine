@@ -44,6 +44,10 @@ when nothing is left open and the audit comes back clean.
 Python 3.10+ on Linux or macOS (on Windows, inside WSL), plus at least one model provider: Ollama with a
 downloaded model, an OpenAI-compatible endpoint, or the logged-in `claude` / `codex` CLIs.
 
+The default gates use `pytest` and `ruff`, which must be on your `PATH` (for example, in your project's active
+venv). If one is missing its gate is skipped; if both are, nothing checks the code and the run ends with exit
+code 2. To use other commands: `mae --gate "npm test"`.
+
 ```bash
 # 1. Install the engine (once)
 pipx install git+https://github.com/MiltonJoel/MultiAgentEngine.git

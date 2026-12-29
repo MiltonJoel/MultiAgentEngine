@@ -40,9 +40,13 @@ def _run(cmd: list[str], cwd: str, timeout: float | None = None) -> tuple[int | 
     The gate gets its own process group so a timeout also kills the servers and workers it started."""
     print(f"$ {' '.join(cmd)}", flush=True)
     timeout = GATE_TIMEOUT if timeout is None else timeout
+    # Python trusts a .pyc whose source has the same size and mtime second, so a quick same-size fix would be
+    # judged against the old code; without cached bytecode every gate compiles what is on disk
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     try:
-        proc = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                text=True, encoding="utf8", errors="replace", start_new_session=True)
+        proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, text=True, encoding="utf8", errors="replace",
+                                start_new_session=True)
     except FileNotFoundError:
         return None, "", ""
     try:
