@@ -1,12 +1,14 @@
-"""Regression tests for bugs fixed in the production-hardening pass."""
+"""Regression tests: one per fixed bug."""
+import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 from engine import git, llm, ui
 from engine.nodes import coder, reviewer
 from engine.nodes.reviewer import NO_DIFF
-from engine.nodes.tester import _rel, _text_errors
+from engine.nodes.tester import _rel, _text_errors, run_gate
 
 
 def _init(repo: Path) -> None:
@@ -94,3 +96,29 @@ def test_the_reviewer_sees_the_failing_pass_not_the_one_before(tmp_path, monkeyp
                         or '{"problems": []}')
     reviewer.reviewer_node({**state, **update})
     assert NO_DIFF in prompts_seen[0] and "+x = 2" not in prompts_seen[0]  # used to show iteration 1's diff
+
+
+def _same_second_fix(repo: Path, check) -> None:
+    """Break calc.py, let `check` see it fail, then fix it with the same size and mtime: `check` must pass."""
+    calc = repo / "calc.py"
+    calc.write_text("def add(a, b):\n    return a - b\n")
+    os.utime(calc, (1_700_000_000, 1_700_000_000))
+    assert not check()
+    calc.write_text("def add(a, b):\n    return a + b\n")
+    os.utime(calc, (1_700_000_000, 1_700_000_000))
+    assert check()
+
+
+CHECK_ADD = "import calc; assert calc.add(2, 3) == 5"
+
+
+def test_a_gate_never_judges_a_fix_against_stale_bytecode(tmp_path, monkeypatch):
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)
+    _same_second_fix(tmp_path, lambda: not run_gate([sys.executable, "-c", CHECK_ADD], str(tmp_path)))
+
+
+def test_the_model_s_commands_leave_no_bytecode_for_a_gate(tmp_path, monkeypatch):
+    monkeypatch.delenv("PYTHONDONTWRITEBYTECODE", raising=False)
+    ws = llm.Workspace(str(tmp_path), [], write=True, deadline=time.monotonic() + 60)
+    command = f'"{sys.executable}" -c "{CHECK_ADD}"'
+    _same_second_fix(tmp_path, lambda: ws.run("run_command", {"command": command}).startswith("exit code 0"))

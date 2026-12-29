@@ -326,7 +326,8 @@ class Workspace:
         timeout = min(COMMAND_TIMEOUT, self.deadline - time.monotonic())
         if timeout < 1:
             return "error: the pass is out of time — no command was run; finish and reply"
-        proc = subprocess.Popen(command, shell=True, cwd=self.cwd,  # noqa: S602 — the tool *is* a shell
+        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}  # leave no .pyc a later gate could trust; see tester._run
+        proc = subprocess.Popen(command, shell=True, cwd=self.cwd, env=env,  # noqa: S602 — the tool *is* a shell
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 text=True, encoding="utf8", errors="replace", start_new_session=True)
         try:

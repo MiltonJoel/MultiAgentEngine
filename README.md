@@ -47,6 +47,10 @@ través de [Ollama](https://ollama.com) — sin cuenta, sin clave, sin coste.
 Python 3.10+ en Linux o macOS (en Windows, dentro de WSL), y al menos un proveedor de modelo: Ollama con
 un modelo descargado, un endpoint compatible con OpenAI, o las CLIs `claude` / `codex` con sesión iniciada.
 
+Los gates por defecto usan `pytest` y `ruff`, que deben estar en el `PATH` (por ejemplo, en el venv activo de tu
+proyecto). Si falta uno, su gate se omite; si faltan los dos, nada comprueba el código y la ejecución termina con
+código 2. Para usar otros comandos: `mae --gate "npm test"`.
+
 ```bash
 # 1. Instalar el motor (una sola vez)
 pipx install git+https://github.com/MiltonJoel/MultiAgentEngine.git

@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- READMEs: the quick start says the default gates need `pytest` and `ruff` on the `PATH`.
 - `constraints.txt`: the runtime dependency set tested in CI, for `pip install . -c constraints.txt`; a new
   `pinned` CI job runs the suite against it. The READMEs document it and the `MAE_*` environment variables.
 - Documentation site (`docs/`, built with Zensical, published to GitHub Pages by
@@ -15,6 +16,9 @@ All notable changes to this project are documented here. The format follows
 - English README (`README.en.md`), with language links between both versions.
 
 ### Fixed
+- Gates could judge a fix against stale bytecode: a same-size edit within the same second as the previous version
+  kept Python's cached `.pyc` valid, so pytest went on failing on fixed code. Gates and the free-model
+  `run_command` tool now run with `PYTHONDONTWRITEBYTECODE=1`.
 - Free-model runners: the model could call internal helpers by name (a tool called `files` returned a
   generator and crashed the run); only the advertised tools are reachable now, and an `AttributeError`
   inside a tool is reported as that tool's error instead of "unknown tool".
@@ -30,6 +34,7 @@ All notable changes to this project are documented here. The format follows
 - Dashboard: on a narrow board column, a blocked unit's Delete button overflowed its card.
 
 ### Changed
+- `constraints.txt` refreshed to the current releases.
 - **Breaking for CI scripts:** every refusal to start now exits **3** (`EXIT_REFUSED`) with a
   `mae: error: …` message — bad flags or values, a bad `.mae/config.json`, a missing CLI or gate tool, a
   broken prompt override, a busy repo, a plan held by another run or with nothing left open. Before, these
